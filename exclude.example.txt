@@ -1,0 +1,308 @@
+# =============================================================================
+# codebase-collector — example exclude list
+# =============================================================================
+# Copy, edit, then preview before writing:
+#
+#     cp exclude.example.txt exclude.txt
+#     python3 codebase-collector.py exclude.txt -r myproject --dry-run
+#     python3 codebase-collector.py exclude.txt -r myproject -o code.txt --verify
+#
+# The --dry-run step is not optional. It prints the file list and the
+# `Skipped:` counters, and it is the only reliable way to confirm you are
+# scanning the directory you think you are.
+#
+# -----------------------------------------------------------------------------
+# MATCHING RULES
+# -----------------------------------------------------------------------------
+# * One entry per line. '#' starts a comment. Blank lines are ignored.
+# * Entries match the BASENAME, the ROOT-RELATIVE path, and any path SUFFIX
+#   at a segment boundary. So `bootstrap/cache` still prunes correctly when
+#   the scanned project is a subdirectory of the scan root.
+# * A plain directory name prunes the entire subtree.
+# * fnmatch globs (* ? [) are supported. Unlike gitignore, '*' DOES cross
+#   '/', so `app/Services/*` includes everything below it.
+# * Matching is segment-aligned: `app` does not match `app.php`.
+#
+# -----------------------------------------------------------------------------
+# ALREADY APPLIED BY DEFAULT
+# -----------------------------------------------------------------------------
+# The collector ships with DEFAULT_EXCLUDES:
+#
+#   .git  node_modules  vendor  __pycache__  .venv
+#   bootstrap/cache  phpstan-baseline.neon
+#   composer.lock  package-lock.json  yarn.lock  bun.lockb
+#   *.min.js  *.min.css  *.map  *.sqlite
+#   storage  public/build  .DS_Store  codebase-collector.py
+#
+# They are repeated below so this file stays self-documenting if you ever run
+# with --no-default-excludes. Duplication is harmless.
+# =============================================================================
+
+
+# -----------------------------------------------------------------------------
+# SECRETS — never ship these to an external parser
+# -----------------------------------------------------------------------------
+# The collector warns when .env is included but does NOT redact it.
+# An APP_KEY in a chat upload is a leaked APP_KEY.
+.env
+.env
+.env.local
+.env.production
+.env.staging
+.env.backup
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.json
+service-account*.json
+auth.json
+.npmrc
+.netrc
+
+
+# -----------------------------------------------------------------------------
+# Version control and dependencies
+# -----------------------------------------------------------------------------
+.git
+.gitattributes
+.hg
+.svn
+node_modules
+vendor
+bower_components
+__pycache__
+.venv
+venv
+.pytest_cache
+.mypy_cache
+.ruff_cache
+
+
+# -----------------------------------------------------------------------------
+# Lockfiles — huge, generated, zero analytical value
+# -----------------------------------------------------------------------------
+composer.lock
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+bun.lockb
+Gemfile.lock
+poetry.lock
+Cargo.lock
+
+
+# -----------------------------------------------------------------------------
+# Build output and generated artifacts
+# -----------------------------------------------------------------------------
+public/build
+public/hot
+dist
+build
+out
+.next
+.nuxt
+.svelte-kit
+bootstrap/cache
+.phpunit.cache
+.phpunit.result.cache
+coverage
+.coverage
+htmlcov
+*.min.js
+*.min.css
+*.map
+*.tsbuildinfo
+
+
+# -----------------------------------------------------------------------------
+# Laravel / PHP specific
+# -----------------------------------------------------------------------------
+# phpstan-baseline.neon is typically 400+ lines of escaped regex boilerplate.
+# On a real project it was 18 KB of pure noise sitting ahead of all app code.
+phpstan-baseline.neon
+psalm-baseline.xml
+.php-cs-fixer.cache
+storage
+database/*.sqlite
+database/*.sqlite-journal
+directory_tree.md
+
+
+# -----------------------------------------------------------------------------
+# Logs, dumps, and local data
+# -----------------------------------------------------------------------------
+*.log
+*.sql
+*.sqlite
+*.sqlite3
+*.db
+*.dump
+*.bak
+*.swp
+*.tmp
+*.cache
+
+
+# -----------------------------------------------------------------------------
+# Backups and sibling-project copies
+# -----------------------------------------------------------------------------
+# A backup of another project inside your tree will be collected as if it
+# were yours, and it sorts ahead of your real code alphabetically.
+*-bak
+*-backup
+*-old
+*.orig
+2upgrade
+
+
+# -----------------------------------------------------------------------------
+# AI agent and editor tooling
+# -----------------------------------------------------------------------------
+# These directories contain large volumes of generic framework documentation
+# that the receiving model already knows. In one measured run, 40 of 44
+# Markdown files were .junie/skills/* — and they consumed the entire upload
+# budget before a single project document arrived.
+.junie
+.ai
+.agents
+.claude
+.cursor
+.windsurf
+.codeium
+.continue
+.idea
+.vscode
+.fleet
+.nova
+.zed
+.boost
+
+
+# -----------------------------------------------------------------------------
+# GitHub metadata — keep workflows, drop templates
+# -----------------------------------------------------------------------------
+.github/ISSUE_TEMPLATE
+.github/PULL_REQUEST_TEMPLATE.md
+.github/CODEOWNERS
+.github/FUNDING.yml
+
+
+# -----------------------------------------------------------------------------
+# OS noise
+# -----------------------------------------------------------------------------
+.DS_Store
+Thumbs.db
+desktop.ini
+._*
+
+
+# -----------------------------------------------------------------------------
+# The collector's own files and previous dumps
+# -----------------------------------------------------------------------------
+codebase-collector.py
+exclude.txt
+exclude-docs.txt
+exclude.example.txt
+codebase.md
+codebase.txt
+codebase*.txt
+*.part*.txt
+*.part*.md
+docs.txt
+*-code.txt
+*-docs.txt
+
+
+# -----------------------------------------------------------------------------
+# Binary-ish files
+# -----------------------------------------------------------------------------
+# Whole-file binary detection already skips these. Listing them avoids the
+# read entirely, which is faster on large media trees.
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.webp
+*.ico
+*.pdf
+*.zip
+*.tar
+*.gz
+*.mp3
+*.mp4
+*.mov
+*.woff
+*.woff2
+*.ttf
+*.eot
+
+
+# =============================================================================
+# OPTIONAL — uncomment to taste
+# =============================================================================
+
+# --- Project prose -----------------------------------------------------------
+# Exclude from CODE dumps so documentation does not compete with source for
+# the transport budget. Keep them for a separate docs dump (see below).
+# AGENTS.md
+# README.md
+# CHANGELOG.md
+# CONTRIBUTING.md
+# DECISIONS.md
+# BACKLOG.md
+# docs
+
+# --- Full public directory ---------------------------------------------------
+# `public/build` is already excluded above. Uncomment to prune everything,
+# including index.php, favicon, and .htaccess.
+# public
+
+# --- Small bootstrap files ---------------------------------------------------
+# Tiny, but occasionally useful as context. Excluded only if you are tight
+# on budget.
+# artisan
+# bootstrap/providers.php
+# phpstan.neon
+# pint.json
+
+# --- Localisation ------------------------------------------------------------
+# Keep by default: translation keys are referenced throughout the code.
+# Exclude if you have many locales and only need the source logic.
+# lang
+
+# --- Tests -------------------------------------------------------------------
+# Keep by default. Tests are the cheapest specification of intended behaviour.
+# tests
+
+
+# =============================================================================
+# SEPARATE DOCS DUMP
+# =============================================================================
+# Two ways to collect documentation without the code, and without the AI
+# tooling noise above.
+#
+# 1. Whitelist exact files — no second exclude file needed, and contamination
+#    is structurally impossible:
+#
+#      python3 codebase-collector.py -r myproject \
+#        --only 'AGENTS.md,README.md,DECISIONS.md,BACKLOG.md' \
+#        -o docs.txt --split-bytes 60000 --verify
+#
+# 2. Derive a docs-specific exclude list by un-excluding the prose entries
+#    you commented out above:
+#
+#      grep -vxF -e 'AGENTS.md' -e 'README.md' exclude.txt > exclude-docs.txt
+#      python3 codebase-collector.py exclude-docs.txt -r myproject \
+#        --include-ext .md -o docs.txt --split-bytes 60000 --verify
+#
+# Send ONE part per message. The measured ceiling on one platform was ~128 KiB
+# per message, applied to the concatenated payload — a second attachment in
+# the same message did not arrive at all.
+#
+# For a single subsystem, prefer --only over a longer exclude list:
+#
+#      --only 'app/Models/*'
+#      --only 'app/Services/Gedcom/*,tests/Unit/Gedcom/*'
+# =============================================================================
