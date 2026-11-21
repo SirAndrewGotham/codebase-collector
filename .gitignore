@@ -1,0 +1,5 @@
+codebase*.txt
+*.part*.txt
+exclude-docs.txt
+start-the-script.txt
+codebase.md
