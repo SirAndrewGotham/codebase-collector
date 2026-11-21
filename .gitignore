@@ -1,5 +1,15 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env
+
 codebase*.txt
+codebase*.md
 *.part*.txt
+*.part*.md
+docs.txt
+*-code.txt
+*-docs.txt
+
+exclude.txt
 exclude-docs.txt
-start-the-script.txt
-codebase.md
